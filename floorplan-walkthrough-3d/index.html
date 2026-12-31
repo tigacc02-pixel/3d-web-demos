@@ -14,6 +14,38 @@
       .hud-header, .mode-switcher { top: max(12px, env(safe-area-inset-top)); }
       .scroll-dock, .inspector-panel { bottom: max(12px, env(safe-area-inset-bottom)); }
     }
+    @media (max-width: 480px) {
+      .hud-header {
+        top: max(10px, env(safe-area-inset-top));
+        left: 10px;
+        max-width: calc(100% - 188px);
+      }
+      .hud-brand {
+        padding: 8px 10px;
+      }
+      .hud-kicker {
+        font-size: 8.5px;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .hud-title {
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .mode-switcher {
+        top: max(10px, env(safe-area-inset-top));
+        right: 10px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .mode-btn {
+        padding: 6px 9px;
+        font-size: 11px;
+        gap: 5px;
+      }
+    }
   </style>
 </head>
 <body>
