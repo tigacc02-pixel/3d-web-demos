@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1118" />
+  <title>3D 互動網頁展示館 · Interactive Three.js Demos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1118'/%3E%3Cpath d='M32 12l18 10v20L32 52 14 42V22l18-10zm0 5.4L19 24.7v14.6l13 7.3 13-7.3V24.7L32 17.4z' fill='%23e2b462'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-0: #0b0f17;
+      --bg-1: #111826;
+      --surface: rgba(22, 30, 46, 0.78);
+      --surface-hover: rgba(30, 40, 60, 0.9);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(226, 180, 98, 0.35);
+      --ink: #f4f6fb;
+      --ink-muted: rgba(220, 228, 244, 0.72);
+      --ink-dim: rgba(200, 210, 232, 0.5);
+      --gold: #e2b462;
+      --amber: #f39a58;
+      --radius: 22px;
+      --font-sans: "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-0);
+      background-image:
+        radial-gradient(120% 60% at 15% 0%, rgba(226, 180, 98, 0.14) 0%, transparent 60%),
+        radial-gradient(100% 55% at 88% 12%, rgba(92, 148, 235, 0.14) 0%, transparent 58%),
+        linear-gradient(180deg, #0b0f17 0%, #0e1420 55%, #0a0e16 100%);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding:
+        max(28px, calc(env(safe-area-inset-top) + 18px))
+        max(18px, env(safe-area-inset-right))
+        max(36px, calc(env(safe-area-inset-bottom) + 22px))
+        max(18px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 2px 2px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(226, 180, 98, 0.12);
+      border: 1px solid rgba(226, 180, 98, 0.28);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .kicker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(226, 180, 98, 0.85);
+    }
+
+    h1 {
+      font-size: clamp(24px, 6.2vw, 34px);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 560px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+      transition: transform 0.2s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.48);
+    }
+
+    .card:active {
+      transform: scale(0.985);
+    }
+
+    .card-visual {
+      position: relative;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .card-visual.arch {
+      background:
+        radial-gradient(80% 100% at 80% 15%, rgba(226, 180, 98, 0.28) 0%, transparent 65%),
+        linear-gradient(145deg, #222833 0%, #161b24 100%);
+    }
+
+    .card-visual.taipei {
+      background:
+        radial-gradient(75% 95% at 72% 20%, rgba(243, 154, 88, 0.34) 0%, transparent 62%),
+        radial-gradient(80% 90% at 22% 88%, rgba(78, 134, 232, 0.28) 0%, transparent 65%),
+        linear-gradient(145deg, #161e38 0%, #0d1324 100%);
+    }
+
+    .card-visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .badge-num {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(11, 15, 23, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-body {
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(238, 243, 252, 0.88);
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      flex: 1;
+    }
+
+    .card-cta {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: rgba(226, 180, 98, 0.14);
+      border: 1px solid rgba(226, 180, 98, 0.3);
+      color: #fbe3b5;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .card-cta .arrow {
+      font-size: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover .card-cta .arrow {
+      transform: translateX(4px);
+    }
+
+    .tips {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ink-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tips strong {
+      color: rgba(240, 245, 255, 0.82);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="kicker">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        <span>THREE.JS · INTERACTIVE 3D DEMOS</span>
+      </div>
+      <h1>互動 3D 網頁展示館</h1>
+      <p class="subtitle">專為即時觸控與行動瀏覽器打造的 Three.js WebGL 互動場景，點擊下方任一作品即可進入立體體驗。</p>
+    </header>
+
+    <section class="cards" aria-label="3D 互動作品列表">
+      <a class="card" href="./floorplan-walkthrough-3d/">
+        <div class="card-visual arch" aria-hidden="true">
+          <span class="badge-num">01 · ARCHITECTURE</span>
+          <svg viewBox="0 0 360 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g opacity="0.22" stroke="#e2b462" stroke-width="1">
+              <path d="M20 112L180 34L340 112L180 152L20 112Z" />
+              <path d="M60 100L180 42L300 100" />
+              <path d="M100 124L220 66" />
+              <path d="M140 62L260 120" />
+            </g>
+            <path d="M88 106L180 60L272 106L180 144L88 106Z" fill="rgba(226,180,98,0.16)" stroke="#e2b462" stroke-width="1.6" />
+            <path d="M88 106V74L180 28V60L88 106Z" fill="rgba(248,245,238,0.14)" stroke="#f6e7c8" stroke-width="1.4" />
+            <path d="M272 106V74L180 28V60L272 106Z" fill="rgba(226,180,98,0.22)" stroke="#e2b462" stroke-width="1.4" />
+            <path d="M144 96V70L180 52V78" stroke="#f6e7c8" stroke-width="1.3" stroke-dasharray="4 3" />
+            <circle cx="180" cy="28" r="3.5" fill="#e2b462" />
+            <circle cx="88" cy="74" r="3" fill="#f6e7c8" />
+            <circle cx="272" cy="74" r="3" fill="#f6e7c8" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">住宅大樓標準層・平面圖立體漫遊 3D</h2>
+          <div class="tags">
+            <span class="tag">捲動升牆</span>
+            <span class="tag">3D 掃描波</span>
+            <span class="tag">自由巡檢與尺寸標註</span>
+          </div>
+          <p class="card-desc">從 1:50 正射建築平面圖平滑升牆至 3D 空間，支援自動導覽、水平剖切、建築墨線對照與即時日照切換。</p>
+          <div class="card-cta">
+            <span>進入立體漫遊</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="card" href="./mini-taipei-3d/">
+        <div class="card-visual taipei" aria-hidden="true">
+          <span class="badge-num">02 · MINIATURE CITY</span>
+          <svg viewBox="0 0 360 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="268" cy="44" r="22" fill="rgba(255,180,84,0.28)" />
+            <circle cx="268" cy="44" r="12" fill="#ffb454" />
+            <path d="M18 134C92 118 168 124 236 114C284 107 316 112 346 122V156H18V134Z" fill="rgba(86,144,238,0.22)" />
+            <rect x="64" y="88" width="24" height="46" rx="2" fill="#1f2d4d" stroke="rgba(255,255,255,0.22)" />
+            <rect x="96" y="72" width="28" height="62" rx="2" fill="#25365c" stroke="rgba(255,255,255,0.24)" />
+            <path d="M168 20H174V34L182 46L178 54L184 66L180 74L186 86L182 94L188 134H154L160 94L156 86L162 74L158 66L164 54L160 46L168 34V20Z" fill="#2d4270" stroke="#ffd28c" stroke-width="1.5" />
+            <rect x="206" y="82" width="26" height="52" rx="2" fill="#223154" stroke="rgba(255,255,255,0.22)" />
+            <rect x="240" y="96" width="30" height="38" rx="2" fill="#1b2846" stroke="rgba(255,255,255,0.2)" />
+            <path d="M36 118Q180 96 326 114" stroke="#64b8ff" stroke-width="2.5" stroke-linecap="round" />
+            <rect x="116" y="102" width="26" height="7" rx="3.5" fill="#ffb454" />
+            <g fill="#ffe09e" opacity="0.9">
+              <rect x="71" y="96" width="4" height="4" rx="0.8" />
+              <rect x="79" y="104" width="4" height="4" rx="0.8" />
+              <rect x="103" y="82" width="4" height="4" rx="0.8" />
+              <rect x="112" y="92" width="4" height="4" rx="0.8" />
+              <rect x="213" y="92" width="4" height="4" rx="0.8" />
+              <rect x="221" y="104" width="4" height="4" rx="0.8" />
+            </g>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">微縮版台北 3D 場景</h2>
+          <div class="tags">
+            <span class="tag">穿梭捷運</span>
+            <span class="tag">緩緩落日</span>
+            <span class="tag">入夜萬家燈火</span>
+          </div>
+          <p class="card-desc">以日夜時間軸串聯台北 101、高架捷運與河岸夕照，滑動時間軸或切換視角即可欣賞從午後金光到璀璨夜景的變化。</p>
+          <div class="card-cta">
+            <span>探索微縮台北</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <footer class="tips">
+      <strong>手機操作提示</strong>
+      <span>單指拖曳可旋轉視角、雙指捏合可縮放畫面；建議於直向或橫向模式下體驗全螢幕互動效果。</span>
+    </footer>
+  </main>
+</body>
+</html>
