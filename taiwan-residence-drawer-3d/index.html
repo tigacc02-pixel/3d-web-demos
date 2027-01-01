@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>森境寓所 SENJING RESIDENCE｜3D 互動抽屜式賞屋</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b8843b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='white' font-family='serif'%3E%E6%A3%AE%3C/text%3E%3C/svg%3E" />
+    <script type="module" crossorigin src="./assets/index-C6osuq2X.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BT24VS3b.css">
+    <style>
+      html, body, #app { overscroll-behavior: none; height: 100%; height: 100dvh; }
+      .canvas-container, .canvas-container canvas { touch-action: none; -webkit-user-select: none; user-select: none; }
+      @media (max-width: 640px) {
+        .brand-header {
+          top: max(10px, env(safe-area-inset-top));
+          left: max(10px, env(safe-area-inset-left));
+          right: max(10px, env(safe-area-inset-right));
+        }
+        .view-actions {
+          top: calc(max(10px, env(safe-area-inset-top)) + 62px);
+          left: max(10px, env(safe-area-inset-left));
+          right: max(10px, env(safe-area-inset-right));
+        }
+        .bottom-capsule {
+          bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        .specs-panel {
+          bottom: calc(max(10px, env(safe-area-inset-bottom)) + 62px);
+          left: max(10px, env(safe-area-inset-left));
+          right: max(10px, env(safe-area-inset-right));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="app-root" data-theme="day">
+      <div id="canvas-container" class="canvas-container" aria-label="森境寓所 3D 建築互動模型"></div>
+
+      <!-- Top Left Brand Overlay -->
+      <header class="brand-header">
+        <div class="brand-badge">TAIPEI BOUTIQUE RESIDENCE</div>
+        <h1 class="brand-title">森境寓所 <span class="brand-en">SENJING RESIDENCE</span></h1>
+        <p class="brand-sub" id="brand-subtitle">點選建築樓層或下方選單，展開 3D 立體實景格局</p>
+      </header>
+
+      <!-- Top Right Quick View Controls (Visible when a unit is active) -->
+      <div class="view-actions" id="view-actions" aria-hidden="true">
+        <button type="button" class="action-chip" id="btn-toggle-plan" title="切換 3D 俯視或正平面視角">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="12" y1="3" x2="12" y2="21"/>
+          </svg>
+          <span id="plan-toggle-label">正平面視角</span>
+        </button>
+        <button type="button" class="action-chip action-chip-primary" id="btn-close-unit" title="收回樓層返回整棟外觀">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span>收回返回整棟</span>
+        </button>
+      </div>
+
+      <!-- Exterior Floor Hover Tooltip -->
+      <div class="floor-tooltip" id="floor-tooltip" role="status" aria-live="polite"></div>
+
+      <!-- 3D Projected Room Label -->
+      <div class="room-3d-label" id="room-3d-label" aria-hidden="true">
+        <span class="room-3d-name" id="room-3d-name"></span>
+        <span class="room-3d-ping" id="room-3d-ping"></span>
+      </div>
+
+      <!-- Left Unit Specs & Room Breakdown Card (Desktop glass panel / Mobile collapsible bottom sheet) -->
+      <aside class="specs-panel" id="specs-panel" aria-hidden="true" data-expanded="false">
+        <div class="specs-mobile-handle" id="specs-mobile-toggle" role="button" tabindex="0" aria-expanded="false">
+          <div class="specs-mobile-pill"></div>
+          <div class="specs-mobile-summary">
+            <div class="specs-mobile-title-row">
+              <span class="unit-tag" id="mobile-unit-tag">5F · B 戶</span>
+              <strong id="mobile-unit-name">景觀大四房</strong>
+            </div>
+            <div class="specs-mobile-meta">
+              <span class="specs-mobile-ping" id="mobile-unit-ping">53.2 坪</span>
+              <span class="specs-mobile-chevron" id="mobile-chevron">展開明細 ▲</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="specs-body">
+          <div class="specs-header">
+            <div class="specs-badges">
+              <span class="unit-tag" id="specs-unit-tag">5F · B 戶</span>
+              <span class="unit-mode-tag" id="specs-mode-tag">抽屜展開</span>
+            </div>
+            <h2 class="specs-title" id="specs-title">景觀大四房</h2>
+            <p class="specs-desc" id="specs-desc">四房兩廳兩衛 · 三面採光端景 · 座北朝南</p>
+          </div>
+
+          <div class="specs-metrics">
+            <div class="metric-card metric-primary">
+              <span class="metric-label">總計面積</span>
+              <div class="metric-value-row">
+                <strong class="metric-num" id="metric-total-ping">53.2</strong>
+                <span class="metric-unit">坪</span>
+              </div>
+              <span class="metric-sub" id="metric-total-sqm">176.0 m²</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">室內實坪</span>
+              <div class="metric-value-row">
+                <strong class="metric-num" id="metric-indoor-ping">46.5</strong>
+                <span class="metric-unit">坪</span>
+              </div>
+              <span class="metric-sub" id="metric-indoor-sqm">153.6 m²</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" id="metric-outdoor-label">景觀陽台</span>
+              <div class="metric-value-row">
+                <strong class="metric-num" id="metric-outdoor-ping">6.8</strong>
+                <span class="metric-unit">坪</span>
+              </div>
+              <span class="metric-sub" id="metric-outdoor-sqm">22.4 m²</span>
+            </div>
+          </div>
+
+          <div class="room-list-header">
+            <span>空間坪數明細</span>
+            <span class="room-list-hint">移入或點擊對焦</span>
+          </div>
+          <ul class="room-list" id="room-list"></ul>
+        </div>
+      </aside>
+
+      <!-- Bottom Floating Capsule Navigation + Day/Night Switch -->
+      <nav class="bottom-capsule" aria-label="樓層與日夜景控制列">
+        <div class="capsule-floors" role="tablist">
+          <button type="button" class="capsule-btn active" data-unit="exterior" role="tab" aria-selected="true">
+            <span class="btn-floor">全棟</span>
+            <span class="btn-label">整棟外觀</span>
+          </button>
+          <button type="button" class="capsule-btn" data-unit="3F" role="tab" aria-selected="false">
+            <span class="btn-floor">3F</span>
+            <span class="btn-label">寬景三房</span>
+          </button>
+          <button type="button" class="capsule-btn" data-unit="5F" role="tab" aria-selected="false">
+            <span class="btn-floor">5F</span>
+            <span class="btn-label">景觀大四房</span>
+          </button>
+          <button type="button" class="capsule-btn" data-unit="6F" role="tab" aria-selected="false">
+            <span class="btn-floor">6F</span>
+            <span class="btn-label">頂層露台宅</span>
+          </button>
+        </div>
+
+        <div class="capsule-divider" aria-hidden="true"></div>
+
+        <button type="button" class="theme-toggle" id="btn-theme-toggle" aria-label="切換日間與夜間模式" title="切換日／夜景">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </span>
+          <span class="theme-label" id="theme-label">日間</span>
+        </button>
+      </nav>
+    </div>
+
+  </body>
+</html>
